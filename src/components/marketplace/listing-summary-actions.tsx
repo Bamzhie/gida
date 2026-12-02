@@ -62,11 +62,11 @@ export function ListingSummaryActions({ listingId, title, saved }: Props) {
 
   return (
     <div className="flex shrink-0 items-center gap-1" role="group" aria-label="Property actions">
-      <Button type="button" variant="ghost" size="icon" onClick={openShareDialog} aria-label="Share this property" className="size-12 rounded-full text-foreground hover:text-primary">
-        <Share2 className="size-7" />
+      <Button type="button" variant="ghost" size="icon" onClick={openShareDialog} aria-label="Share this property" className="size-14 rounded-full text-foreground hover:text-primary">
+        <Share2 className="!size-8" />
       </Button>
-      <Button type="button" variant="ghost" size="icon" onClick={toggleFavorite} aria-pressed={favorite} aria-label={favorite ? "Remove from saved properties" : "Save this property"} className="size-12 rounded-full text-foreground hover:text-primary">
-        <Heart className={favorite ? "size-7 fill-accent text-accent" : "size-7"} />
+      <Button type="button" variant="ghost" size="icon" onClick={toggleFavorite} aria-pressed={favorite} aria-label={favorite ? "Remove from saved properties" : "Save this property"} className="size-14 rounded-full text-foreground hover:text-primary">
+        <Heart className={favorite ? "!size-8 fill-accent text-accent" : "!size-8"} />
       </Button>
       <dialog
         ref={shareDialog}

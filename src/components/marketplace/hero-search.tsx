@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 type SearchMode = "rent" | "buy" | "shortlet";
+type SearchArea = { slug: string; name: string };
 
 const SEARCH_MODES: { value: SearchMode; label: string; prompt: string }[] = [
   { value: "rent", label: "Rent", prompt: "Search properties to rent" },
@@ -14,7 +15,7 @@ const SEARCH_MODES: { value: SearchMode; label: string; prompt: string }[] = [
   { value: "shortlet", label: "Short-let", prompt: "Find a short-let stay" },
 ];
 
-export function HeroSearch() {
+export function HeroSearch({ areas }: { areas: SearchArea[] }) {
   const router = useRouter();
   const [mode, setMode] = useState<SearchMode>("rent");
   const [location, setLocation] = useState("");
@@ -23,7 +24,14 @@ export function HeroSearch() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const params = new URLSearchParams();
-    if (location.trim()) params.set("q", location.trim());
+    const searchLocation = location.trim();
+    if (searchLocation) {
+      const matchedArea = areas.find(
+        (area) => area.name.trim().toLocaleLowerCase() === searchLocation.toLocaleLowerCase()
+      );
+      if (matchedArea) params.set("location", matchedArea.slug);
+      else params.set("q", searchLocation);
+    }
     if (mode === "rent") params.set("listingType", "RENT");
     if (mode === "buy") params.set("listingType", "SALE");
     if (mode === "shortlet") {
@@ -33,6 +41,11 @@ export function HeroSearch() {
     const suffix = params.toString();
     router.push(suffix ? `/listings?${suffix}` : "/listings");
   }
+
+  const locationExamples = areas.slice(0, 3).map((area) => area.name);
+  const locationPlaceholder = locationExamples.length > 0
+    ? `Try ${locationExamples.join(", ")}`
+    : "Enter a city, area, or landmark";
 
   return (
     <div>
@@ -74,11 +87,15 @@ export function HeroSearch() {
                 id="hero-location"
                 type="text"
                 autoComplete="off"
-                placeholder="Enter a city, area, or landmark"
+                list="hero-location-options"
+                placeholder={locationPlaceholder}
                 value={location}
                 onChange={(event) => setLocation(event.target.value)}
                 className="h-11 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-accent sm:text-base"
               />
+              <datalist id="hero-location-options">
+                {areas.map((area) => <option key={area.slug} value={area.name} />)}
+              </datalist>
             </div>
             <Button type="submit" size="lg" className="h-11 rounded-xl bg-accent px-6 font-semibold text-accent-foreground hover:bg-accent/90 sm:min-w-[150px]">
               Search

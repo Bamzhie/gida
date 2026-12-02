@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Building2, MapPin } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HeroSearch } from "@/components/marketplace/hero-search";
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
         url: HERO_IMAGE,
         width: 1200,
         height: 630,
-        alt: "Residential towers in Victoria Island, Lagos",
+        alt: "Dense residential rooftops viewed from above",
       },
     ],
   },
@@ -64,7 +64,7 @@ const jsonLd = {
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [featuredResult, rentResult, saleResult, areas, trustBlock, audienceBlock, landlordBlock, categoryBlock] =
+  const [featuredResult, rentResult, saleResult, areas, trustBlock, audienceBlock, categoryBlock] =
     await Promise.all([
       searchListings({ sort: "newest", size: 3 }).catch(() => null),
       searchListings({ listingType: "RENT", size: 1 }).catch(() => null),
@@ -72,7 +72,6 @@ export default async function HomePage() {
       getAreas(6),
       getContent("trust_points"),
       getContent("audience_paths"),
-      getContent("landlord_paths"),
       getContent("category_groups"),
     ]);
   const featured = featuredResult?.items.map(toCardModel) ?? [];
@@ -90,12 +89,12 @@ export default async function HomePage() {
         <div className="relative overflow-hidden min-h-[680px] flex flex-col">
           <Image
             src="https://images.unsplash.com/photo-1572727850654-f50a7ead20df?auto=format&fit=crop&w=2600&h=1800&q=85"
-            alt="Residential towers in Victoria Island, Lagos"
+            alt="Dense residential rooftops viewed from above"
             fill
             priority
             quality={90}
             sizes="100vw"
-            className="object-cover object-center"
+            className="object-cover object-[center_42%]"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/10 to-black/20" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/30 to-transparent" />
@@ -108,12 +107,13 @@ export default async function HomePage() {
                 className="mb-5 w-fit px-3 py-1 text-sm gap-2 bg-white/95 text-neutral-900 hover:bg-white"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                Nigeria&apos;s property marketplace
+                Lagos, Nigeria
               </Badge>
               <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.3rem] leading-[1.05] font-semibold">
                 Find a home you won&apos;t have to second guess.
               </h1>
-              <p className="mt-5 text-white/85 text-lg">
+              <p className="mt-5 max-w-lg text-white/85 text-lg leading-relaxed">
+                See disclosed costs, listing status, and confirmation dates as you search Lagos homes.
               </p>
               <Link
                 href="/how-it-works"
@@ -124,11 +124,54 @@ export default async function HomePage() {
             </div>
 
             <div className="pt-12 sm:pt-14">
-              <HeroSearch />
+              <HeroSearch areas={areas} />
+              {areas.length > 0 && (
+                <div className="mt-5 flex flex-wrap items-center gap-2 text-sm text-white/85">
+                  <span className="mr-1 font-medium">Browse Lagos areas</span>
+                  {areas.slice(0, 3).map((area) => (
+                    <Link
+                      key={area.slug}
+                      href={`/listings?location=${area.slug}`}
+                      className="rounded-full border border-white/35 bg-black/15 px-3 py-1.5 transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    >
+                      {area.name}
+                    </Link>
+                  ))}
+                  <Link
+                    href="/listings"
+                    className="inline-flex min-h-10 items-center gap-1 font-medium underline underline-offset-4 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  >
+                    See all areas <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         </div>
       </section>
+
+      {audienceBlock.items.some((path) => path.href && path.href !== "/listings") && (
+        <section className="border-b border-border py-3 md:py-4" aria-labelledby="other-gida-paths">
+          <div className="container mx-auto flex flex-wrap items-center gap-x-6 gap-y-2 px-4 sm:px-10 lg:px-14">
+            <h2 id="other-gida-paths" className="sr-only">Other ways to use Gida</h2>
+            <span className="text-sm text-muted-foreground">Also on Gida</span>
+            <nav aria-label="Other ways to use Gida" className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              {audienceBlock.items
+                .filter((path) => path.href && path.href !== "/listings")
+                .map((path) => (
+                  <Link
+                    key={path.label}
+                    href={path.href!}
+                    className="group inline-flex min-h-10 items-center gap-2 text-sm font-medium hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  >
+                    {String(path.payload.cta ?? path.label)}
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                ))}
+            </nav>
+          </div>
+        </section>
+      )}
 
       <section className="py-14 md:py-16 border-t border-border">
         <div className="container mx-auto px-4 sm:px-10 lg:px-14">
@@ -161,27 +204,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="py-14 md:py-16 border-t border-border">
-        <div className="container mx-auto px-4 sm:px-10 lg:px-14">
-          <div className="grid gap-6 md:grid-cols-3">
-            {audienceBlock.items.map((path) => (
-              <Link
-                key={path.label}
-                href={path.href ?? "#"}
-                className="group rounded-2xl border border-border bg-card p-6 transition-colors hover:bg-secondary"
-              >
-                <ContentIcon name={path.iconName} className="mb-4 h-7 w-7 text-accent" />
-                <h2 className="font-heading text-xl font-semibold">{path.label}</h2>
-                <p className="mt-2 text-sm text-muted-foreground">{path.body}</p>
-                <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-primary">
-                  {String(path.payload.cta ?? "")} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section className="py-16 md:py-20">
         <div className="container mx-auto px-4">
           <div className="mb-8 max-w-2xl">
@@ -196,44 +218,11 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="py-14 md:py-16 border-t border-border bg-secondary/40">
-        <div className="container mx-auto px-4 sm:px-10 lg:px-14">
-          <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-            <div>
-              <p className="mb-3 text-sm font-medium text-accent">For landlords, agents and developers</p>
-              <h2 className="font-heading text-3xl font-semibold mb-3">Have a property to list?</h2>
-              <p className="max-w-md text-muted-foreground">
-                Present your homes and developments with structured details, visible fees and a clear path to enquiries, all in one place.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Button asChild className="rounded-xl">
-                  <Link href="/list-your-property">List your property <ArrowRight className="h-4 w-4" /></Link>
-                </Button>
-                <Button asChild variant="outline" className="rounded-xl">
-                  <Link href="/how-it-works">See the listing flow</Link>
-                </Button>
-              </div>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {landlordBlock.items.map((path) => (
-                <div key={path.label} className="rounded-2xl border border-border bg-card p-6">
-                  <ContentIcon name={path.iconName} className="mb-4 h-7 w-7 text-accent" />
-                  <h3 className="font-heading text-lg font-semibold">{path.label}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{path.body}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section className="py-14 md:py-16 border-t border-border">
         <div className="container mx-auto px-4 sm:px-10 lg:px-14">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
-              <p className="mb-3 text-sm font-medium text-accent">Trust, not guesswork</p>
-              <h2 className="font-heading text-3xl font-semibold mb-2">The questions every renter asks, answered.</h2>
-              <p className="text-muted-foreground">Gida is designed to show costs, status and freshness instead of hiding them behind one vague badge.</p>
+              <h2 className="font-heading text-3xl font-semibold">Check the details before you enquire.</h2>
             </div>
             <Link href="/trust" className="inline-flex items-center gap-1 text-sm font-medium hover:text-accent">
               Read the trust model <ArrowRight className="h-4 w-4" />
@@ -251,85 +240,22 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="py-14 md:py-16 border-t border-border">
+      <section className="border-t border-border bg-secondary/40 py-12 md:py-14">
         <div className="container mx-auto px-4 sm:px-10 lg:px-14">
-          <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-            <div>
-              <p className="mb-3 text-sm font-medium text-accent">One place to start</p>
-              <h2 className="font-heading text-3xl font-semibold mb-4">A clearer way to search Lagos property.</h2>
-              <p className="max-w-xl text-muted-foreground">
-                The detailed product story lives on its own pages, so this page stays focused on the choices that matter first: find a home, find an agent, or post a request.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Button asChild className="rounded-xl">
-                  <Link href="/how-it-works">Read the product guide <ArrowRight className="h-4 w-4" /></Link>
-                </Button>
-                <Button asChild variant="outline" className="rounded-xl">
-                  <Link href="/trust">Explore the trust model</Link>
-                </Button>
-              </div>
-            </div>
-            <div className="rounded-2xl border border-border bg-card p-6">
-              <div className="flex items-center gap-3 border-b border-border pb-4">
-                <MapPin className="h-5 w-5 text-accent" aria-hidden="true" />
-                <div>
-                  <p className="font-heading font-semibold">Lagos first</p>
-                  <p className="text-sm text-muted-foreground">Neighbourhoods we cover</p>
-                </div>
-              </div>
-              <dl className="mt-4 grid grid-cols-2 gap-2">
-                <div className="rounded-xl bg-secondary/60 p-3 text-center">
-                  <dd className="font-heading text-xl font-semibold">{rentCount}</dd>
-                  <dt className="text-xs text-muted-foreground">For rent</dt>
-                </div>
-                <div className="rounded-xl bg-secondary/60 p-3 text-center">
-                  <dd className="font-heading text-xl font-semibold">{saleCount}</dd>
-                  <dt className="text-xs text-muted-foreground">For sale</dt>
-                </div>
-              </dl>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {areas.map((area) => (
-                  <Link key={area.slug} href={`/listings?location=${area.slug}`}>
-                    <Badge variant="outline" className="flex-col gap-0.5 text-sm py-1.5 px-3 hover:bg-secondary rounded-full">
-                      <span className="inline-flex items-center">
-                        <MapPin className="h-3 w-3 mr-1" />
-                        {area.name}
-                      </span>
-                      <span className="text-xs font-medium text-muted-foreground">{area.listingCount} listed</span>
-                    </Badge>
-                  </Link>
-                ))}
-              </div>
-              <p className="mt-5 text-xs text-muted-foreground">
-                Coverage grows area by area as more advertisers join.
+          <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+            <div className="max-w-2xl">
+              <h2 className="font-heading text-3xl font-semibold">Have a property to list?</h2>
+              <p className="mt-3 text-muted-foreground">
+                Share the details people need to compare a home and contact you.
               </p>
             </div>
+            <Button asChild className="shrink-0 rounded-xl">
+              <Link href="/list-your-property">List your property <ArrowRight className="h-4 w-4" /></Link>
+            </Button>
           </div>
         </div>
       </section>
 
-      <section className="pb-16 md:pb-20 px-4">
-        <div className="container mx-auto">
-          <div className="rounded-[2rem] bg-primary text-primary-foreground px-6 sm:px-10 py-14 text-center">
-            <Building2 className="mx-auto mb-4 h-8 w-8 opacity-80" aria-hidden="true" />
-            <h2 className="font-heading text-3xl font-semibold mb-3">Ready to explore?</h2>
-            <p className="opacity-80 max-w-xl mx-auto mb-7">Choose a path above, then explore at your own pace.</p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Button size="lg" variant="secondary" className="rounded-xl" asChild>
-                <Link href="/listings">Explore listings</Link>
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="rounded-xl border-primary-foreground text-primary-foreground bg-primary-foreground/1 hover:bg-primary-foreground/10"
-                asChild
-              >
-                <Link href="/how-it-works">How Gida works</Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }
